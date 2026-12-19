@@ -1,0 +1,83 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          /*This program attempts to evaluate COVID-19 hospitalization census as a function of cases.*/
+5
+6          **************************************************************************************************************************************************************************
+7          * Macro name:  hosp_sim
+8          *
+9          * Description:
+10         *              This macro simulates number of hospital bed census as a function of daily new cases,
+11         *              based on a fixed probablity of hospitalization and a random length of hospital stay.
+12         *
+13         * Parameters:
+14         *              nSim         : number of simulations  (default=100).
+15         *              dMoni        : the monitoring period in days (default=120).
+16         *              inc          : raw daily new cases (default=200).
+17         *              incSF        : a scale factor for daily new cases (default=1.22). E.g., Memphis metro area cases=1.22*Shelby cases
+18         *              pHosp        : probability of hospitalization (default=0.1).
+19         *              dInf2Hosp    : days from infection to hospitalization (default=14).
+20         *              alpha & beta : parameters of the Erlang distribution for length of hospital stay, x = beta*RAND('ERLANG',alpha)
+21         *
+22         * Output:
+23         *             Sim_hosp_cases : a dataset that contains simulated cases being hospitalized during the monitering period.
+24         *             Sim_beds       : a dataset that contains simulated hospital bed census for each day during the monitering period.
+25         **************************************************************************************************************************************************************************;
+26
+27         %macro hosp_sim(nSim=100, dMoni=120, inc=200, incSF=1.22, pHosp=0.1, dInf2Hosp=14, alpha=2, beta=4);
+28         options nonotes;
+29           data sim_hosp_cases;
+30           	   nSim=&nSim; dMoni=&dMoni; daily_cases=&inc; daily_cases_scaled=&inc * &incSF; pHosp=&pHosp; dInf2Hosp=&dInf2Hosp;
+31                do SimID = 1 to &nSim;
+32         		  do SubjectID=1 to &inc * &incSF * (&dMoni+1-&dInf2Hosp); * To keep the probability of hospitalization as specified;
+33         			    Hosp=(uniform(0)<&pHosp);
+34         				if Hosp=1 then do;
+35                              InfStart=ceil(uniform(0)*(&dMoni+1-&dInf2Hosp));
+36                              HospStart=InfStart+&dInf2Hosp-1;
+37                              HospEnd=HospStart+ceil(&beta*rand('ERLANG',&alpha))-1;
+38                              if HospEnd>&dMoni then HospEnd=&dMoni;
+39                              dHosp=HospEnd-HospStart+1;
+40                              output;
+41         				end;
+42         		  end;
+43         	   end;
+44           run;
+45           data temp; set sim_hosp_cases(keep=SimID HospStart HospEnd);
+46                do day=1 to &dMoni;
+47                if HospStart<=day<=HospEnd then do; y=1; output; end;
+48         	   end;
+49           run;
+50           proc summary data=temp;
+51                by SimID;
+52                class day;
+53                var y;
+54                output out=temp(where=(_TYPE_=1)) sum=;
+55           run;
+56           data Sim_beds;
+57                format nSim dMoni daily_cases daily_cases_scaled pHosp dInf2Hosp Day;
+58                set temp(drop=_TYPE_ _FREQ_ rename=(y=Beds));
+59                nSim=&nSim; dMoni=&dMoni; daily_cases=&inc; daily_cases_scaled=&inc * &incSF; pHosp=&pHosp; dInf2Hosp=&dInf2Hosp;
+60           run;
+61           proc sql; drop table temp; quit;
+62         options notes;
+63         %put NOTE: Datasets have been successfully created.;
+64         %mend;
+65
+66         %hosp_sim(nSim=3, dMoni=30, inc=20, incSF=1.22, pHosp=0.1, dInf2Hosp=7);
+NOTE: Datasets have been successfully created.
+67         proc print data=Sim_beds(obs=10); run;
+
+NOTE: There were 10 observations read from the data set WORK.SIM_BEDS.
+NOTE: PROCEDURE PRINT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+68         proc means data=Sim_beds n mean max; var Beds; run;
+NOTE: There were 19 observations read from the data set WORK.SIM_BEDS.
+NOTE: PROCEDURE MEANS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
