@@ -1,0 +1,18 @@
+{
+  "_captured_at": "2026-12-19T14:00:00Z",
+  "_captured_run_id": "r_032fd95761af4439a4a65a4990213072",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: Datasets have been successfully created.",
+    "NOTE: PROCEDURE SUMMARY used (Total process time):"
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}

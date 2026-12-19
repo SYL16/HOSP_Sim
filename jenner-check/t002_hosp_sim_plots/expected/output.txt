@@ -1,0 +1,12 @@
+                   Estimated number of hospital bed census in the Memphis metro area (3 simulations)                   1
+                                                                                 13:58 Saturday, December 19, 2026
+
+                            daily_
+                     Obs     cases    Day    _TYPE_    _FREQ_    means    stds    lowers    uppers
+
+                      1       20       12       1         1        1        .        .         .
+                      2       20       13       1         1        2        .        .         .
+                      3       20       14       1         1        4        .        .         .
+                      4       20       15       1         1        3        .        .         .
+                      5       20       16       1         1        3        .        .         .
+

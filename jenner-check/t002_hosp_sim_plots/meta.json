@@ -1,0 +1,7 @@
+{
+  "bundle": "t002_hosp_sim_plots",
+  "source_file": "HOSP_Sim.sas",
+  "source_blob_sha": "9010e74da8b0f95090b94d9c17882d72aace6e85",
+  "source_commit": "fb775d77743ef8b896be2e147e0035c9104fc358",
+  "notes": "hosp_sim macro and downstream steps copied unmodified; caller uses small args (nSim=3, dMoni=30) so the simulation is quick; outputs are random (uniform(0)) so only log fields are pinned"
+}
